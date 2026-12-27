@@ -248,36 +248,14 @@ class ACOSDataset(Dataset):
 
                 # category query
                 # sentiment query
-                if ta == (-1, -1):
-                    if task.lower() == "asqe" or task.lower() == 'zh_quad':
-                        query1 = Q3[0:7] + ["null"] + Q3[7:8]
-                        query2 = Q4[0:7] + ["null"] + Q4[7:8]
-                    else:
-                        query1 = Q3[0:6] + ["null"] + Q3[6:9]
-                        query2 = Q4[0:6] + ["null"] + Q4[6:9]
-                else:
-                    if task.lower() == "asqe" or task.lower() == 'zh_quad':
-                        query1 = Q3[0:7] + text[ta[0]:ta[-1] + 1] + Q3[7:8]
-                        query2 = Q4[0:7] + text[ta[0]:ta[-1] + 1] + Q4[7:8]
-                    else:
-                        query1 = Q3[0:6] + text[ta[0]:ta[-1] + 1] + Q3[6:9]
-                        query2 = Q4[0:6] + text[ta[0]:ta[-1] + 1] + Q4[6:9]
-                for idy in range(len(f_quadruple_opinion[idx])):
-                    to = f_quadruple_opinion[idx][idy]
-                    if to == (-1, -1):
-                        if task.lower() == "asqe" or task.lower() == 'zh_quad':
-                            query1 = query1 + ["null"] + Q3[8:]
-                            query2 = query2 + ["null"] + Q4[8:]
-                        else:
-                            query1 = query1 + ["null"] + Q3[9:]
-                            query2 = query2 + ["null"] + Q4[9:]
-                    else:
-                        if task.lower() == "asqe" or task.lower() == 'zh_quad':
-                            query1 = query1 + text[to[0]:to[-1] + 1] + Q3[8:]
-                            query2 = query2 + text[to[0]:to[-1] + 1] + Q4[8:]
-                        else:
-                            query1 = query1 + text[to[0]:to[-1] + 1] + Q3[9:]
-                            query2 = query2 + text[to[0]:to[-1] + 1] + Q4[9:]
+                aspect = ["null"] if ta == (-1, -1) else text[ta[0]:ta[-1] + 1]
+                aspect_pos, opinion_pos = (7, 8) if task.lower() in ("asqe", "zh_quad") else (6, 9)
+                category_prefix = Q3[:aspect_pos] + aspect + Q3[aspect_pos:opinion_pos]
+                sentiment_prefix = Q4[:aspect_pos] + aspect + Q4[aspect_pos:opinion_pos]
+                for idy, to in enumerate(f_quadruple_opinion[idx]):
+                    opinion = ["null"] if to == (-1, -1) else text[to[0]:to[-1] + 1]
+                    query1 = category_prefix + opinion + Q3[opinion_pos:]
+                    query2 = sentiment_prefix + opinion + Q4[opinion_pos:]
                     if len(query1) + 1 + len(text) > self.max_pair_len:
                         self.max_pair_len = len(query1) + 1 + len(text)
                     category_query_list.append(query1)
